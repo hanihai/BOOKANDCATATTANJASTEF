@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JASTEF Mini_House</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- SheetJS Library untuk Membaca & Membuat File Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+        }
+        .font-serif-glam {
+            font-family: 'Playfair Display', serif;
+        }
+    </style>
+</head>
+<body class="text-[#261306] min-h-screen p-3 sm:p-6 bg-gradient-to-br from-[#FFF3C4] via-[#C28E38] via-55% to-[#2E1808] bg-fixed">
+
+    <div class="max-w-xl mx-auto space-y-5">
+
+        <!-- HEADER DARK BRONZE, RED SPIDER LILY & GOLD GLOW -->
+        <div class="bg-gradient-to-r from-[#261306] via-[#4A0D0D] to-[#261306] text-[#FFECAD] p-5 rounded-3xl shadow-2xl border-2 border-[#E5B555]/60 relative overflow-hidden">
+            <div class="absolute -right-8 -top-8 w-36 h-36 bg-[#E63946]/30 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -left-8 -bottom-8 w-28 h-28 bg-[#C28E38]/25 rounded-full blur-xl pointer-events-none"></div>
+
+            <div class="flex justify-between items-center relative z-10">
+                <div>
+                    <span class="text-[10px] tracking-[0.25em] uppercase text-[#FFDF73] font-semibold block mb-0.5"> "Kubiarkan luka ini mengristal pelan, menjadi perhiasan mahal di atas takhta kejayaan yang baru."</span>
+                    <h1 class="text-2xl font-bold tracking-tight text-white font-serif-glam">JASTEF <span class="text-[#FFDF73] font-normal italic">Mini_House</span></h1>
+                </div>
+                <!-- IKON BUNGA SPIDER LILY -->
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#800020] to-[#261306] border border-[#FFDF73]/60 flex items-center justify-center text-[#FFECAD] shadow-inner text-lg" title="Red Spider Lily">
+                    🥂
+                </div>
+            </div>
+        </div>
+
+        <!-- FITUR OLAH DATA: IMPOR & TEMPLATE EXCEL -->
+        <div class="bg-gradient-to-b from-[#FFF9EA] via-[#FFF3D6] to-[#FCE3AA] p-4 rounded-3xl shadow-xl border-2 border-[#FFEBB3] space-y-3">
+            <div class="flex items-center justify-between border-b border-[#D4A24C]/40 pb-2">
+                <h3 class="font-bold text-xs text-[#261306] flex items-center gap-2">
+                    <span class="text-base">📁</span> Olah Data Masal (Excel / CSV)
+                </h3>
+                <span class="text-[10px] bg-[#261306] text-[#FFECAD] px-2 py-0.5 rounded-full font-bold">Fitur Cepat</span>
+            </div>
+            <p class="text-[11px] text-[#5C3D1E]">Unduh template Excel yang sudah rapi, isi datamu, lalu upload kembali untuk memasukkan banyak transaksi sekaligus.</p>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <!-- Tombol Download Template -->
+                <button type="button" onclick="downloadTemplateExcel()" class="bg-[#261306] hover:bg-[#3B1F0A] text-[#FFECAD] py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-sm border border-[#E5B555]/40">
+                    📥 Download Template Excel
+                </button>
+
+                <!-- Tombol Upload Excel -->
+                <input type="file" id="fileExcel" accept=".xlsx, .xls, .csv" class="hidden" onchange="prosesUploadExcel(event)">
+                <button type="button" onclick="document.getElementById('fileExcel').click()" class="bg-[#FFFDF7] hover:bg-[#FFE8B8] border border-[#D4A24C] text-[#261306] py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-sm">
+                    📂 Pilih & Upload File Excel
+                </button>
+            </div>
+            <div id="statusUpload" class="text-[11px] font-bold text-emerald-800 hidden"></div>
+        </div>
+
+        <!-- FORM INPUT & EDIT TRANSAKSI MANUAL -->
+        <div id="sectionForm" class="bg-gradient-to-b from-[#FFF9EA] via-[#FFF3D6] to-[#FCE3AA] p-5 rounded-3xl shadow-2xl border-2 border-[#FFEBB3] space-y-4">
+            <div class="flex items-center justify-between border-b border-[#D4A24C]/40 pb-3">
+                <h2 id="judulForm" class="font-bold text-sm text-[#261306] flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-[#C28E38] to-[#FFDF73]"></span>
+                    Input Transaksi Manual
+                </h2>
+                <span id="subJudulForm" class="text-[11px] text-[#5C3D1E] font-semibold italic">Catat Kasbon & Lunas</span>
+            </div>
+
+            <form id="formTransaksi" class="space-y-3.5">
+                <input type="hidden" id="editKey" value="">
+
+                <!-- Nama Pelanggan -->
+                <div>
+                    <label class="text-xs font-semibold text-[#422B14] mb-1 block">Nama Pelanggan</label>
+                    <input type="text" id="nama" placeholder="Contoh: Amri / Budi" required 
+                        class="w-full text-sm border border-[#D4A24C]/60 p-2.5 rounded-xl bg-[#FFFDF7] focus:bg-white focus:ring-2 focus:ring-[#FFDF73] focus:border-[#C28E38] outline-none transition shadow-inner">
+                </div>
+
+                <!-- Tanggal & Waktu Transaksi -->
+                <div>
+                    <label class="text-xs font-semibold text-[#422B14] mb-1 block">Tanggal & Waktu Transaksi</label>
+                    <input type="datetime-local" id="waktu" required 
+                        class="w-full text-sm border border-[#D4A24C]/60 p-2.5 rounded-xl bg-[#FFFDF7] focus:bg-white focus:ring-2 focus:ring-[#FFDF73] focus:border-[#C28E38] outline-none transition text-[#261306] shadow-inner">
+                </div>
+
+                <!-- Kategori & Jenis Layanan -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs font-semibold text-[#422B14] mb-1 block">Kategori Layanan</label>
+                        <select id="kategori" onchange="updateSubKategori()" 
+                            class="w-full text-sm border border-[#D4A24C]/60 p-2.5 rounded-xl bg-[#FFFDF7] focus:bg-white focus:ring-2 focus:ring-[#FFDF73] focus:border-[#C28E38] outline-none transition shadow-inner">
+                            <option value="Transfer Bank">Transfer Bank</option>
+                            <option value="E-Wallet">E-Wallet</option>
+                            <option value="Listrik">Token / Tagihan Listrik</option>
+                            <option value="Pulsa Data">Pulsa & Paket Data</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-[#422B14] mb-1 block">Tujuan / Layanan</label>
+                        <select id="subKategori" 
+                            class="w-full text-sm border border-[#D4A24C]/60 p-2.5 rounded-xl bg-[#FFFDF7] focus:bg-white focus:ring-2 focus:ring-[#FFDF73] focus:border-[#C28E38] outline-none transition shadow-inner">
+                        </select>
+                    </div>
+                </div>
+
+                <!-- NOMINAL TF + TOMBOL CEPAT -->
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="text-xs font-semibold text-[#422B14]">Nominal TF (Rp)</label>
+                        <div class="flex gap-1 text-[10px]">
+                            <button type="button" onclick="setNilai('nominal', 50000)" class="px-2 py-0.5 bg-[#261306] text-[#FFECAD] rounded-lg font-bold hover:opacity-90">50rb</button>
+                            <button type="button" onclick="setNilai('nominal', 100000)" class="px-2 py-0.5 bg-[#261306] text-[#FFECAD] rounded-lg font-bold hover:opacity-90">100rb</button>
+                        </div>
+                    </div>
+                    <input type="number" id="nominal" placeholder="0" min="1000" required 
+                        class="w-full text-sm border border-[#D4A24C]/60 p-2.5 rounded-xl bg-[#FFFDF7] focus:bg-white focus:ring-2 focus:ring-[#FFDF73] focus:border-[#C28E38] outline-none transition shadow-inner">
+                    <div class="flex gap-1.5 mt-1">
+                        <button type="button" onclick="tambahNol('nominal', '00')" class="flex-1 py-1 bg-[#FFFDF7] border border-[#D4A24C]/50 rounded-lg text-xs font-bold text-[#261306] hover:bg-[#FFE8B8]">+00</button>
+                        <button type="button" onclick="tambahNol('nominal', '000')" class="flex-1 py-1 bg-[#FFFDF7] border border-[#D4A24C]/50 rounded-lg text-xs font-bold text-[#261306] hover:bg-[#FFE8B8]">+000</button>
+                    </div>
+                </div>
+
+                <!-- BIAYA ADMIN + TOMBOL CEPAT -->
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="text-xs font-semibold text-[#422B14]">Biaya Admin (Rp)</label>
+                        <div class="flex gap-1 text-[10px]">
+                            <button type="button" onclick="setNilai('keuntungan', 3000)" class="px-1.5 py-0.5 bg-[#261306] text-[#FFECAD] rounded-lg font-bold hover:opacity-90">3rb</button>
+                            <button type="button" onclick="setNilai('keuntungan', 5000)" class="px-1.5 py-0.5 bg-[#261306] text-[#FFECAD] rounded-lg font-bold hover:opacity-90">5rb</button>
+                            <button type="button" onclick="setNilai('keuntungan', 7000)" class="px-1.5 py-0.5 bg-[#261306] text-[#FFECAD] rounded-lg font-bold hover:opacity-90">7rb</button>
+                            <button type="button" onclick="setNilai('keuntungan', 10000)" class="px-1.5 py-0.5 bg-[#261306] text-[#FFECAD] rounded-lg font-bold hover:opacity-90">10rb</button>
+                        </div>
+                    </div>
+                    <input type="number" id="keuntungan" placeholder="0" required 
+                        class="w-full text-sm border border-[#D4A24C]/60 p-2.5 rounded-xl bg-[#FFFDF7] focus:bg-white focus:ring-2 focus:ring-[#FFDF73] focus:border-[#C28E38] outline-none transition shadow-inner">
+                    <div class="flex gap-1.5 mt-1">
+                        <button type="button" onclick="tambahNol('keuntungan', '00')" class="flex-1 py-1 bg-[#FFFDF7] border border-[#D4A24C]/50 rounded-lg text-xs font-bold text-[#261306] hover:bg-[#FFE8B8]">+00</button>
+                        <button type="button" onclick="tambahNol('keuntungan', '000')" class="flex-1 py-1 bg-[#FFFDF7] border border-[#D4A24C]/50 rounded-lg text-xs font-bold text-[#261306] hover:bg-[#FFE8B8]">+000</button>
+                    </div>
+                </div>
+
+                <!-- TIPS BONUS + TOMBOL CEPAT -->
+                <div>
+                    <label class="text-xs font-semibold text-[#8C5E1A] mb-1 block">Tips (Bonus Rp)</label>
+                    <input type="number" id="tips" placeholder="0" value="0" 
+                        class="w-full text-sm border border-[#C28E38] p-2.5 rounded-xl bg-[#FFFDF7] focus:bg-white focus:ring-2 focus:ring-[#FFDF73] focus:border-[#C28E38] outline-none transition font-semibold text-[#8C5E1A] shadow-inner">
+                    <div class="flex gap-1.5 mt-1">
+                        <button type="button" onclick="tambahNol('tips', '00')" class="flex-1 py-1 bg-[#FFFDF7] border border-[#D4A24C]/50 rounded-lg text-xs font-bold text-[#8C5E1A] hover:bg-[#FFE8B8]">+00</button>
+                        <button type="button" onclick="tambahNol('tips', '000')" class="flex-1 py-1 bg-[#FFFDF7] border border-[#D4A24C]/50 rounded-lg text-xs font-bold text-[#8C5E1A] hover:bg-[#FFE8B8]">+000</button>
+                    </div>
+                </div>
+
+                <!-- BLOK STATUS, CICILAN, & DENDA -->
+                <div class="p-4 bg-gradient-to-r from-[#FFF6E0] to-[#FFE8B8] rounded-2xl border border-[#D4A24C]/50 space-y-3">
+                    <div>
+                        <label class="text-xs font-semibold text-[#422B14] mb-1 block">Status Pembayaran</label>
+                        <select id="status" onchange="toggleDendaOption()" 
+                            class="w-full text-sm border border-[#D4A24C]/60 p-2.5 rounded-xl bg-[#FFFDF7] focus:bg-white focus:ring-2 focus:ring-[#FFDF73] focus:border-[#C28E38] outline-none transition font-medium">
+                            <option value="Lunas">Lunas</option>
+                            <option value="Kasbon">Kasbon (Belum Bayar / Dicicil)</option>
+                        </select>
+                    </div>
+
+                    <!-- NOMINAL TERBAYAR (KHUSUS KASBON/EDIT) -->
+                    <div id="boxTerbayar" class="hidden">
+                        <label class="text-xs font-semibold text-[#225413] mb-1 block">Sudah Dibayar Pelanggan / Cicilan (Rp)</label>
+                        <input type="number" id="terbayar" placeholder="0 jika belum bayar sama sekali" value="0" min="0"
+                            class="w-full text-sm border border-[#225413]/50 p-2.5 rounded-xl bg-[#FFFDF7] focus:bg-white focus:ring-2 focus:ring-emerald-300 font-bold text-[#225413] outline-none transition">
+                        <p class="text-[10px] text-[#5C3D1E] mt-1">*Isi 0 jika belum ada cicilan yang masuk.</p>
+                    </div>
+
+                    <!-- Sakelar Denda -->
+                    <div id="boxOpsiDenda" class="hidden border-t border-[#D4A24C]/40 pt-3 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-[#422B14]">Denda Keterlambatan Harian</span>
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="aktifDenda" class="sr-only peer" onchange="toggleInputDenda()">
+                                <div class="relative w-9 h-5 bg-[#C28E38]/50 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#261306]"></div>
+                                <span class="ms-2 text-xs font-semibold text-[#5C3D1E]" id="labelDenda">Nonaktif</span>
+                            </label>
+                        </div>
+
+                        <div id="boxDendaInput" class="hidden">
+                            <label class="text-xs font-semibold text-[#422B14] mb-1 block">Nominal Denda / Hari (Rp)</label>
+                            <input type="number" id="dendaPerHari" placeholder="Otomatis dari nilai biaya admin" 
+                                class="w-full text-sm border border-[#D4A24C]/60 p-2.5 rounded-xl bg-[#FFFDF7] focus:bg-white focus:ring-2 focus:ring-[#FFDF73] focus:border-[#C28E38] outline-none transition">
+                            <p class="text-[10px] text-[#5C3D1E] mt-1">*Disamakan dengan biaya admin per hari.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button type="submit" id="btnSubmitForm"
+                        class="flex-1 bg-gradient-to-r from-[#261306] via-[#4A0D0D] to-[#261306] hover:from-[#4A0D0D] hover:to-[#4A0D0D] text-[#FFECAD] font-bold py-3.5 rounded-2xl text-sm transition shadow-lg hover:shadow-xl active:scale-[0.99] border border-[#E5B555]/60">
+                        Simpan Transaksi
+                    </button>
+                    <button type="button" id="btnBatalEdit" onclick="batalEditMode()" class="hidden bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold px-4 py-3.5 rounded-2xl text-xs transition">
+                        Batal
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- RINGKASAN KEUANGAN ADMIN & STATISTIK JUMLAH TRANSAKSI -->
+        <div class="bg-gradient-to-b from-[#FFF9EA] via-[#FFF3D6] to-[#FCE3AA] p-5 rounded-3xl shadow-2xl border-2 border-[#FFEBB3] space-y-3">
+            <h2 class="font-bold text-sm text-[#261306] border-b border-[#D4A24C]/40 pb-2 flex justify-between items-center">
+                <span>📊 Ringkasan Keuangan & Volume</span>
+                <span class="text-[10px] font-bold text-[#5C3D1E] uppercase tracking-widest">Cloud Sync ✨</span>
+            </h2>
+            
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <!-- Hari Ini -->
+                <div class="bg-gradient-to-br from-[#FFFDF7] to-[#FFF0CC] p-3 rounded-2xl border border-[#D4A24C]/40">
+                    <span class="text-[#5C3D1E] font-medium block mb-0.5">Hari Ini</span>
+                    <p id="untungHariIni" class="font-bold text-[#261306] text-base">Rp 0</p>
+                    <span id="trxHariIni" class="text-[10px] font-semibold text-[#8C5E1A] block mt-1">⚡ 0 Transaksi</span>
+                </div>
+                <!-- Bulan Ini -->
+                <div class="bg-gradient-to-br from-[#FFFDF7] to-[#FFF0CC] p-3 rounded-2xl border border-[#D4A24C]/40">
+                    <span class="text-[#5C3D1E] font-medium block mb-0.5">Bulan Ini</span>
+                    <p id="untungBulanIni" class="font-bold text-[#261306] text-base">Rp 0</p>
+                    <span id="trxBulanIni" class="text-[10px] font-semibold text-[#8C5E1A] block mt-1">📅 0 Transaksi</span>
+                </div>
+                <!-- Tahun Ini & All-Time -->
+                <div class="bg-gradient-to-r from-[#261306] via-[#4A0D0D] to-[#261306] text-white p-4 rounded-2xl col-span-2 shadow-md flex justify-between items-center border border-[#E5B555]/60">
+                    <div>
+                        <span class="text-[#FFDF73] text-[11px] block tracking-wide">Total Laba Admin (All-Time Lunas)</span>
+                        <p id="untungAllTime" class="font-bold text-[#FFECAD] text-xl font-serif-glam">Rp 0</p>
+                        <div class="flex gap-3 text-[11px] text-[#FFDF73] font-medium mt-1">
+                            <span id="trxTahunIni">🗓️ Tahun Ini: 0 TRX</span>
+                            <span id="trxAllTime">🏆 Total: 0 TRX</span>
+                        </div>
+                    </div>
+                    <span class="text-3xl">💰</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 text-xs border-t border-[#D4A24C]/40 pt-2.5">
+                <div class="bg-[#FFFDF7] p-3 rounded-2xl border border-[#D4A24C]/50">
+                    <span class="text-[#8C5E1A] font-semibold block mb-0.5">Tips Bonus (Bulan Ini)</span>
+                    <p id="tipsBulanIni" class="font-bold text-[#422B14] text-sm">Rp 0</p>
+                </div>
+                <div class="bg-[#FFFDF7] p-3 rounded-2xl border border-[#D4A24C]/50">
+                    <span class="text-[#8C5E1A] font-semibold block mb-0.5">Total Tips Bonus (All-Time)</span>
+                    <p id="tipsAllTime" class="font-bold text-[#422B14] text-sm">Rp 0</p>
+                </div>
+            </div>
+
+            <!-- BLOK KASBON TERPISAH (MODAL, KEUNTUNGAN, & TOTAL SELURUHNYA) -->
+            <div class="bg-[#FFEADF] p-4 rounded-2xl text-xs border border-[#F2A285] space-y-2">
+                <div class="flex justify-between items-center border-b border-[#F2A285]/50 pb-2">
+                    <span class="font-bold text-[#A32F1A] uppercase tracking-wider flex items-center gap-1 text-[11px]">
+                        ⚠️ Rincian Kasbon Pelanggan
+                    </span>
+                    <span id="cntKasbon" class="text-[10px] bg-[#701708] text-white px-2 py-0.5 rounded-full font-bold">0 Kasbon</span>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <div class="bg-white/80 p-2.5 rounded-xl border border-[#F2A285]/40">
+                        <span class="text-[#5C3D1E] text-[10px] block font-medium">Modal Utang Kasbon:</span>
+                        <p id="kasbonModal" class="font-bold text-[#261306] text-sm">Rp 0</p>
+                    </div>
+                    <div class="bg-white/80 p-2.5 rounded-xl border border-[#F2A285]/40">
+                        <span class="text-[#5C3D1E] text-[10px] block font-medium">Keuntungan Admin Kasbon:</span>
+                        <p id="kasbonKeuntungan" class="font-bold text-[#261306] text-sm">Rp 0</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3 rounded-xl border border-[#F2A285] flex justify-between items-center mt-1 shadow-sm">
+                    <div>
+                        <span class="text-[#701708] font-semibold text-[11px] block">TOTAL KASBON SELURUHNYA:</span>
+                        <span class="text-[10px] text-[#A32F1A] italic">*Modal + Admin + Denda</span>
+                    </div>
+                    <p id="totalTunggakan" class="font-extrabold text-[#701708] text-lg font-serif-glam">Rp 0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIWAYAT TRANSAKSI DENGAN FITUR PENCARIAN & TAB FILTER -->
+        <div class="bg-gradient-to-b from-[#FFF9EA] via-[#FFF3D6] to-[#FCE3AA] p-5 rounded-3xl shadow-2xl border-2 border-[#FFEBB3] space-y-3">
+            <div class="flex flex-col sm:flex-row justify-between sm:items-center border-b border-[#D4A24C]/40 pb-2.5 gap-2">
+                <h2 class="font-bold text-sm text-[#261306]">📋 Daftar Transaksi</h2>
+                
+                <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                    <span class="text-[#5C3D1E] font-medium">Periode:</span>
+                    <select id="filterWaktu" onchange="render()" 
+                        class="border border-[#D4A24C]/60 px-2.5 py-1 rounded-xl bg-[#FFFDF7] font-semibold text-[#261306] outline-none">
+                        <option value="semua">Semua (All-Time)</option>
+                        <option value="hariIni">Hari Ini</option>
+                        <option value="bulanIni">Bulan Ini</option>
+                        <option value="tahunIni">Tahun Ini</option>
+                    </select>
+
+                    <!-- TOMBOL EKSPOR PEMBUKUAN KE EXCEL -->
+                    <button type="button" onclick="exportKeuanganKeExcel()" class="bg-[#225413] hover:bg-[#1a420f] text-white font-bold px-2.5 py-1 rounded-xl shadow transition flex items-center gap-1 text-[11px]">
+                        📊 Excel
+                    </button>
+
+                    <!-- TOMBOL HAPUS SEMUA TRANSAKSI -->
+                    <button type="button" onclick="hapusSemuaTransaksi()" class="bg-rose-700 hover:bg-rose-800 text-white font-bold px-2.5 py-1 rounded-xl shadow transition flex items-center gap-1 text-[11px]">
+                        🗑️ Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- KOLOM PENCARIAN NAMA PELANGGAN -->
+            <div class="relative">
+                <input type="text" id="inputCariNama" oninput="render()" placeholder="🔍 Cari nama pelanggan (contoh: Maul, Fatima, Siis)..." 
+                    class="w-full text-xs border border-[#D4A24C]/70 p-2.5 pl-3 rounded-xl bg-[#FFFDF7] focus:bg-white focus:ring-2 focus:ring-[#FFDF73] focus:border-[#C28E38] outline-none transition font-medium shadow-inner">
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 p-1 bg-[#261306]/10 rounded-2xl border border-[#D4A24C]/40 text-xs font-bold text-center">
+                <button id="tabSemua" onclick="setTabStatus('semua')" class="py-2 rounded-xl transition bg-[#261306] text-[#FFECAD] shadow">
+                    Semua
+                </button>
+                <button id="tabKasbon" onclick="setTabStatus('Kasbon')" class="py-2 rounded-xl transition text-[#5C3D1E] hover:bg-[#FFFDF7]/50">
+                    ❌ Belum Bayar
+                </button>
+                <button id="tabLunas" onclick="setTabStatus('Lunas')" class="py-2 rounded-xl transition text-[#5C3D1E] hover:bg-[#FFFDF7]/50">
+                    ✅ Lunas
+                </button>
+            </div>
+
+            <div id="daftarTransaksi" class="space-y-3 text-xs pt-1">
+                <!-- Card Transaksi Tampil di Sini -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FIREBASE SDK & INTEGRASI DATA REALTIME -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getDatabase, ref, push, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+        // CONFIG FIREBASE KAMU
+        const firebaseConfig = {
+            apiKey: "AIzaSyDBOTxlyDlyXRqJIovniqJC_4YROB47cAA",
+            authDomain: "jastef-mini-house.firebaseapp.com",
+            databaseURL: "https://jastef-mini-house-default-rtdb.firebaseio.com",
+            projectId: "jastef-mini-house",
+            storageBucket: "jastef-mini-house.firebasestorage.app",
+            messagingSenderId: "904925786326",
+            appId: "1:904925786326:web:227bd016370a71ca769977",
+            measurementId: "G-GC5ZEXYPYP"
+        };
+
+        // Inisialisasi Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const transaksiRef = ref(db, 'transaksi');
+
+        window.dataTransaksiMap = {};
+
+        // BACA DATA REALTIME DARI CLOUD
+        onValue(transaksiRef, (snapshot) => {
+            window.dataTransaksiMap = snapshot.val() || {};
+            render();
+        });
+
+        // SIMPAN / EDIT TRANSAKSI KE CLOUD
+        document.getElementById('formTransaksi').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const editKey = document.getElementById('editKey').value;
+            const initialStatus = document.getElementById('status').value;
+            const namaPelanggan = document.getElementById('nama').value.trim();
+            const nominalTF = parseInt(document.getElementById('nominal').value) || 0;
+            const admin = parseInt(document.getElementById('keuntungan').value) || 0;
+            const terbayarInput = parseInt(document.getElementById('terbayar').value) || 0;
+            const totalWajibAwal = nominalTF + admin;
+
+            if (!namaPelanggan || nominalTF <= 0) {
+                alert("Mohon isi nama pelanggan dan nominal TF yang valid!");
+                return;
+            }
+
+            let terbayarFinal = 0;
+            let statusFinal = initialStatus;
+
+            if (initialStatus === 'Lunas') {
+                terbayarFinal = totalWajibAwal;
+            } else {
+                terbayarFinal = terbayarInput;
+                if (terbayarFinal >= totalWajibAwal && totalWajibAwal > 0) {
+                    statusFinal = 'Lunas';
+                }
+            }
+
+            const dataPayload = {
+                nama: namaPelanggan,
+                waktu: document.getElementById('waktu').value,
+                kategori: document.getElementById('kategori').value,
+                subKategori: document.getElementById('subKategori').value,
+                nominal: nominalTF,
+                keuntungan: admin,
+                tips: parseInt(document.getElementById('tips').value) || 0,
+                status: statusFinal,
+                terbayar: terbayarFinal,
+                aktifDenda: document.getElementById('aktifDenda').checked,
+                dendaPerHari: parseInt(document.getElementById('dendaPerHari').value) || 0
+            };
+
+            if (editKey) {
+                update(ref(db, `transaksi/${editKey}`), dataPayload);
+            } else {
+                push(transaksiRef, dataPayload);
+            }
+            
+            batalEditMode();
+        });
+
+        // MASUK KEDALAM MODE EDIT TRANSAKSI
+        window.mulaiEditTransaksi = function(key) {
+            const t = window.dataTransaksiMap[key];
+            if (!t) return;
+
+            document.getElementById('editKey').value = key;
+            document.getElementById('nama').value = t.nama;
+            document.getElementById('waktu').value = t.waktu;
+            document.getElementById('kategori').value = t.kategori;
+            updateSubKategori();
+            document.getElementById('subKategori').value = t.subKategori;
+            document.getElementById('nominal').value = t.nominal;
+            document.getElementById('keuntungan').value = t.keuntungan;
+            document.getElementById('tips').value = t.tips || 0;
+            document.getElementById('status').value = t.status;
+            document.getElementById('terbayar').value = t.terbayar || 0;
+            
+            document.getElementById('aktifDenda').checked = !!t.aktifDenda;
+            toggleDendaOption();
+            if(t.aktifDenda) {
+                document.getElementById('dendaPerHari').value = t.dendaPerHari || t.keuntungan;
+            }
+
+            document.getElementById('judulForm').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span> ✏️ Edit Transaksi`;
+            document.getElementById('subJudulForm').innerText = "Perbarui data transaksi & pembayaran";
+            document.getElementById('btnSubmitForm').innerText = "💾 Perbarui Transaksi";
+            document.getElementById('btnBatalEdit').classList.remove('hidden');
+
+            document.getElementById('sectionForm').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        // BATAL MODE EDIT
+        window.batalEditMode = function() {
+            document.getElementById('editKey').value = "";
+            document.getElementById('formTransaksi').reset();
+            document.getElementById('tips').value = "0";
+            document.getElementById('terbayar').value = "0";
+            setWaktuSekarang();
+            updateSubKategori();
+            toggleDendaOption();
+
+            document.getElementById('judulForm').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-[#C28E38] to-[#FFDF73]"></span> Input Transaksi Manual`;
+            document.getElementById('subJudulForm').innerText = "Catat Kasbon & Lunas";
+            document.getElementById('btnSubmitForm').innerText = "Simpan Transaksi";
+            document.getElementById('btnBatalEdit').classList.add('hidden');
+        };
+
+        // FUNGSI UNTUK GENERATE & DOWNLOAD TEMPLATE EXCEL OTOMATIS
+        window.downloadTemplateExcel = function() {
+            const templateData = [
+                {
+                    nama: "Amri",
+                    waktu: "2026-07-29 10:15",
+                    kategori: "Transfer Bank",
+                    subKategori: "Bank BRI",
+                    nominal: 100000,
+                    keuntungan: 5000,
+                    tips: 2000,
+                    status: "Lunas"
+                },
+                {
+                    nama: "Budi",
+                    waktu: "2026-07-29 11:30",
+                    kategori: "E-Wallet",
+                    subKategori: "DANA",
+                    nominal: 50000,
+                    keuntungan: 3000,
+                    tips: 0,
+                    status: "Kasbon"
+                }
+            ];
+
+            const worksheet = XLSX.utils.json_to_sheet(templateData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Template_JASTEF");
+            XLSX.writeFile(workbook, "Template_Transaksi_JASTEF.xlsx");
+        };
+
+        // FUNGSI KHUSUS UNTUK IMPOR BULK DARI FILE EXCEL
+        window.prosesUploadExcel = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            const statusEl = document.getElementById('statusUpload');
+            statusEl.classList.remove('hidden');
+            statusEl.innerText = "⏳ Memproses dan mengunggah data Excel...";
+
+            reader.onload = function(evt) {
+                try {
+                    const data = new Uint8Array(evt.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const sheetName = workbook.SheetNames[0];
+                    const sheet = workbook.Sheets[sheetName];
+                    const jsonRows = XLSX.utils.sheet_to_json(sheet);
+
+                    if (jsonRows.length === 0) {
+                        alert("File Excel kosong atau format tidak sesuai!");
+                        statusEl.classList.add('hidden');
+                        return;
+                    }
+
+                    let jumlahSukses = 0;
+                    jsonRows.forEach(row => {
+                        const nominalTF = parseInt(row.nominal || row.Nominal || row.NOMINAL) || 0;
+                        const admin = parseInt(row.keuntungan || row.admin || row.Admin || row.BiayaAdmin) || 0;
+                        const namaPelanggan = String(row.nama || row.Nama || row.NAMA || "").trim();
+
+                        if (!namaPelanggan || nominalTF <= 0) return;
+
+                        const statusVal = row.status || row.Status || 'Lunas';
+                        const totalWajib = nominalTF + admin;
+
+                        const itemBaru = {
+                            nama: namaPelanggan,
+                            waktu: String(row.waktu || row.Waktu || row.Tanggal || new Date().toISOString().slice(0,16)),
+                            kategori: String(row.kategori || row.Kategori || "Transfer Bank"),
+                            subKategori: String(row.subKategori || row.SubKategori || row.Layanan || "Bank BRI"),
+                            nominal: nominalTF,
+                            keuntungan: admin,
+                            tips: parseInt(row.tips || row.Tips) || 0,
+                            status: statusVal,
+                            terbayar: statusVal === 'Lunas' ? totalWajib : (parseInt(row.terbayar || row.Terbayar) || 0),
+                            aktifDenda: row.aktifDenda === true || row.aktifDenda === "true",
+                            dendaPerHari: parseInt(row.dendaPerHari || row.DendaPerHari) || 0
+                        };
+
+                        push(transaksiRef, itemBaru);
+                        jumlahSukses++;
+                    });
+
+                    statusEl.innerText = `✅ Berhasil mengimpor ${jumlahSukses} data transaksi ke database!`;
+                    setTimeout(() => statusEl.classList.add('hidden'), 5000);
+                } catch (err) {
+                    alert("Gagal membaca file Excel. Pastikan format file sesuai.");
+                    statusEl.classList.add('hidden');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        };
+
+        // FUNGSI UNTUK MENG-EKSPOR DATA PEMBUKUAN KE FILE EXCEL
+        window.exportKeuanganKeExcel = function() {
+            const rawMap = window.dataTransaksiMap || {};
+            const filterWaktu = document.getElementById('filterWaktu').value;
+            const keywordCari = document.getElementById('inputCariNama').value.toLowerCase().trim();
+
+            const now = new Date();
+            const todayStr = now.toISOString().slice(0, 10);
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+
+            const keys = Object.keys(rawMap).reverse();
+            const exportData = [];
+
+            keys.forEach(key => {
+                const t = rawMap[key];
+                const tDate = new Date(t.waktu);
+                const tDateStr = tDate.toISOString().slice(0, 10);
+
+                let matchWaktu = true;
+                if (filterWaktu === 'hariIni') {
+                    matchWaktu = tDateStr === todayStr;
+                } else if (filterWaktu === 'bulanIni') {
+                    matchWaktu = tDate.getFullYear() === currentYear && tDate.getMonth() === currentMonth;
+                } else if (filterWaktu === 'tahunIni') {
+                    matchWaktu = tDate.getFullYear() === currentYear;
+                }
+
+                let matchStatus = true;
+                if (currentTabStatus !== 'semua') {
+                    matchStatus = t.status === currentTabStatus;
+                }
+
+                let matchNama = true;
+                if (keywordCari !== "") {
+                    matchNama = (t.nama || "").toLowerCase().includes(keywordCari);
+                }
+
+                if (matchWaktu && matchStatus && matchNama) {
+                    let denda = 0;
+                    if(t.status === 'Kasbon' && t.aktifDenda) {
+                        const selisihHari = Math.max(0, Math.floor((now - tDate) / (1000 * 60 * 60 * 24)));
+                        denda = selisihHari * t.dendaPerHari;
+                    }
+
+                    const totalWajib = t.nominal + t.keuntungan + denda;
+                    const terbayar = t.terbayar || 0;
+                    const sisa = Math.max(0, totalWajib - terbayar);
+
+                    exportData.push({
+                        "Nama Pelanggan": t.nama,
+                        "Waktu Transaksi": t.waktu,
+                        "Kategori": t.kategori,
+                        "Layanan": t.subKategori,
+                        "Nominal TF (Rp)": t.nominal,
+                        "Biaya Admin (Rp)": t.keuntungan,
+                        "Tips Bonus (Rp)": t.tips || 0,
+                        "Denda (Rp)": denda,
+                        "Total Tagihan (Rp)": totalWajib,
+                        "Sudah Dibayar (Rp)": terbayar,
+                        "Sisa Tagihan (Rp)": sisa,
+                        "Status": t.status
+                    });
+                }
+            });
+
+            if (exportData.length === 0) {
+                alert("Tidak ada data transaksi yang dapat diunduh pada filter ini!");
+                return;
+            }
+
+            const worksheet = XLSX.utils.json_to_sheet(exportData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Laporan_JASTEF");
+
+            const namaFile = `Laporan_JASTEF_${filterWaktu.toUpperCase()}_${todayStr}.xlsx`;
+            XLSX.writeFile(workbook, namaFile);
+        };
+
+        // HAPUS SATU TRANSAKSI DARI CLOUD
+        window.hapusTransaksi = function(key, nama) {
+            if (confirm(`Apakah kamu yakin ingin menghapus transaksi atas nama "${nama}"?`)) {
+                remove(ref(db, `transaksi/${key}`));
+            }
+        };
+
+        // RESET SELURUH DATABASE
+        window.hapusSemuaTransaksi = function() {
+            const rawMap = window.dataTransaksiMap || {};
+            const jumlahData = Object.keys(rawMap).length;
+
+            if (jumlahData === 0) {
+                alert("Database sudah kosong! Tidak ada transaksi untuk dihapus.");
+                return;
+            }
+
+            const konfirmasi1 = confirm(`⚠️ PERINGATAN: Kamu akan menghapus SELURUH (${jumlahData}) transaksi dari database!\n\nApakah kamu yakin ingin melanjutkan?`);
+            if (konfirmasi1) {
+                const konfirmasi2 = confirm(`🚨 VERIFIKASI AKHIR: Semua catatan kasbon, pendapatan, dan laporan akan terhapus secara permanen.\n\nKlik OK untuk benar-benar mengosongkan database.`);
+                if (konfirmasi2) {
+                    remove(transaksiRef)
+                        .then(() => {
+                            alert("✅ Seluruh data transaksi berhasil dihapus! Database sekarang bersih.");
+                        })
+                        .catch((error) => {
+                            alert("Gagal menghapus data: " + error.message);
+                        });
+                }
+            }
+        };
+
+        // PROSES CICILAN / PELUNASAN KE CLOUD
+        window.bayarSebagian = function(key, sisaWajib) {
+            const inputBayar = prompt(`Masukkan nominal cicilan/pelunasan dari pelanggan (Sisa Tagihan: Rp ${sisaWajib.toLocaleString()}):`);
+            if (inputBayar === null || inputBayar.trim() === "") return;
+
+            const nominalMasuk = parseInt(inputBayar);
+            if (isNaN(nominalMasuk) || nominalMasuk <= 0) {
+                alert("Nominal pembayaran tidak valid!");
+                return;
+            }
+
+            const t = window.dataTransaksiMap[key];
+            const terbayarBaru = (t.terbayar || 0) + nominalMasuk;
+
+            const now = new Date();
+            const tDate = new Date(t.waktu);
+            let denda = 0;
+            if(t.aktifDenda) {
+                const selisihHari = Math.max(0, Math.floor((now - tDate) / (1000 * 60 * 60 * 24)));
+                denda = selisihHari * t.dendaPerHari;
+            }
+            
+            const totalTagihanMurni = t.nominal + t.keuntungan + denda;
+            const statusBaru = terbayarBaru >= totalTagihanMurni ? 'Lunas' : 'Kasbon';
+
+            update(ref(db, `transaksi/${key}`), {
+                terbayar: terbayarBaru,
+                status: statusBaru
+            });
+        };
+    </script>
+
+    <!-- JAVASCRIPT UI & LAYANAN LOGIC -->
+    <script>
+        const opsiLayanan = {
+            "Transfer Bank": [
+                "-- Bank BUMN / Himbara --", "Bank BRI", "Bank Mandiri", "Bank BNI", "Bank BTN",
+                "-- Bank Swasta Utama --", "Bank BCA", "Bank CIMB Niaga", "Bank Permata", "Bank Danamon", "Bank Panin", "Bank OCBC NISP", "Bank Maybank Indonesia", "Bank Sinarmas", "Bank Mega", "Bank Bukopin", "Bank UOB Indonesia", "Bank Commonwealth",
+                "-- Bank Digital --", "Bank Jago", "Blu by BCA Digital", "Bank Neo Commerce (BNC)", "Allo Bank", "Digibank by DBS", "TMRW by UOB", "Jenius / Bank BTPN", "Line Bank", "Superbank", "Krom Bank",
+                "-- Bank Syariah --", "BSI (Bank Syariah Indonesia)", "Bank Muamalat", "BCA Syariah", "CIMB Niaga Syariah", "Panin Dubai Syariah", "Mega Syariah", "Aladin Bank Syariah",
+                "-- Bank Pembangunan Daerah (BPD) --", "Bank Sumut / Syariah", "Bank DKI", "Bank BJB / Syariah", "Bank Jateng", "Bank Jatim", "Bank Nagari", "Bank Riau Kepri Syariah", "Bank Kalbar", "Bank Kalsel", "Bank Kaltimtara", "Bank Sulselbar", "Bank NTB Syariah", "Bank NTT", "Bank Papua / BPD Lain"
+            ],
+            "E-Wallet": ["ShopeePay", "DANA", "OVO", "GoPay", "LinkAja"],
+            "Listrik": ["Token Listrik (PLN Pre)", "Tagihan Listrik (PLN Post)"],
+            "Pulsa Data": ["Isi Pulsa", "Paket Data"]
+        };
+
+        function setNilai(idInput, nilai) {
+            document.getElementById(idInput).value = nilai;
+            if(idInput === 'keuntungan' && document.getElementById('aktifDenda').checked) {
+                document.getElementById('dendaPerHari').value = nilai;
+            }
+        }
+
+        function tambahNol(idInput, digitNol) {
+            const el = document.getElementById(idInput);
+            el.value = (el.value || '') + digitNol;
+            if(idInput === 'keuntungan' && document.getElementById('aktifDenda').checked) {
+                document.getElementById('dendaPerHari').value = el.value;
+            }
+        }
+
+        let currentTabStatus = 'semua';
+
+        function setTabStatus(status) {
+            currentTabStatus = status;
+            
+            const btnSemua = document.getElementById('tabSemua');
+            const btnKasbon = document.getElementById('tabKasbon');
+            const btnLunas = document.getElementById('tabLunas');
+
+            [btnSemua, btnKasbon, btnLunas].forEach(btn => {
+                btn.className = "py-2 rounded-xl transition text-[#5C3D1E] hover:bg-[#FFFDF7]/50";
+            });
+
+            if (status === 'semua') {
+                btnSemua.className = "py-2 rounded-xl transition bg-[#261306] text-[#FFECAD] shadow";
+            } else if (status === 'Kasbon') {
+                btnKasbon.className = "py-2 rounded-xl transition bg-[#701708] text-white shadow";
+            } else if (status === 'Lunas') {
+                btnLunas.className = "py-2 rounded-xl transition bg-[#225413] text-white shadow";
+            }
+
+            render();
+        }
+
+        function setWaktuSekarang() {
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('waktu').value = now.toISOString().slice(0, 16);
+        }
+        setWaktuSekarang();
+
+        function updateSubKategori() {
+            const kat = document.getElementById('kategori').value;
+            const subSelect = document.getElementById('subKategori');
+            subSelect.innerHTML = '';
+
+            opsiLayanan[kat].forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.startsWith('--') ? '' : item;
+                opt.textContent = item;
+                if(item.startsWith('--')) opt.disabled = true;
+                subSelect.appendChild(opt);
+            });
+        }
+        updateSubKategori();
+
+        function toggleDendaOption() {
+            const status = document.getElementById('status').value;
+            const boxOpsiDenda = document.getElementById('boxOpsiDenda');
+            const boxTerbayar = document.getElementById('boxTerbayar');
+
+            if (status === 'Kasbon') {
+                boxOpsiDenda.classList.remove('hidden');
+                boxTerbayar.classList.remove('hidden');
+            } else {
+                boxOpsiDenda.classList.add('hidden');
+                boxTerbayar.classList.add('hidden');
+                document.getElementById('aktifDenda').checked = false;
+                toggleInputDenda();
+            }
+        }
+
+        function toggleInputDenda() {
+            const isChecked = document.getElementById('aktifDenda').checked;
+            const boxInput = document.getElementById('boxDendaInput');
+            const labelDenda = document.getElementById('labelDenda');
+            const keuntunganVal = document.getElementById('keuntungan').value;
+            
+            if (isChecked) {
+                boxInput.classList.remove('hidden');
+                labelDenda.innerText = "Aktif";
+                labelDenda.className = "ms-2 text-xs font-bold text-[#261306]";
+                document.getElementById('dendaPerHari').value = keuntunganVal || 0;
+            } else {
+                boxInput.classList.add('hidden');
+                labelDenda.innerText = "Nonaktif";
+                labelDenda.className = "ms-2 text-xs font-semibold text-[#5C3D1E]";
+            }
+        }
+
+        document.getElementById('keuntungan').addEventListener('input', function() {
+            if(document.getElementById('aktifDenda').checked) {
+                document.getElementById('dendaPerHari').value = this.value;
+            }
+        });
+
+        function render() {
+            const container = document.getElementById('daftarTransaksi');
+            const filterWaktu = document.getElementById('filterWaktu').value;
+            const keywordCari = (document.getElementById('inputCariNama').value || '').toLowerCase().trim();
+            container.innerHTML = '';
+            
+            const rawMap = window.dataTransaksiMap || {};
+            const keys = Object.keys(rawMap).reverse();
+
+            const now = new Date();
+            const todayStr = now.toISOString().slice(0, 10);
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+
+            let untungHariIni = 0;
+            let untungBulanIni = 0;
+            let untungAllTime = 0;
+
+            let cntHariIni = 0;
+            let cntBulanIni = 0;
+            let cntTahunIni = 0;
+            let cntAllTime = keys.length;
+
+            let tipsBulanIni = 0;
+            let tipsAllTime = 0;
+
+            let kasbonModal = 0;
+            let kasbonKeuntungan = 0;
+            let totalTunggakan = 0;
+            let cntKasbon = 0;
+
+            keys.forEach(key => {
+                const t = rawMap[key];
+                const tDate = new Date(t.waktu);
+                const tDateStr = tDate.toISOString().slice(0, 10);
+
+                if (tDateStr === todayStr) cntHariIni++;
+                if (tDate.getFullYear() === currentYear && tDate.getMonth() === currentMonth) cntBulanIni++;
+                if (tDate.getFullYear() === currentYear) cntTahunIni++;
+
+                if(t.status === 'Lunas') {
+                    untungAllTime += t.keuntungan;
+                    tipsAllTime += (t.tips || 0);
+
+                    if (tDate.getFullYear() === currentYear && tDate.getMonth() === currentMonth) {
+                        untungBulanIni += t.keuntungan;
+                        tipsBulanIni += (t.tips || 0);
+                    }
+
+                    if (tDateStr === todayStr) {
+                        untungHariIni += t.keuntungan;
+                    }
+                } else {
+                    cntKasbon++;
+                    let denda = 0;
+                    if(t.aktifDenda) {
+                        const selisihHari = Math.max(0, Math.floor((now - tDate) / (1000 * 60 * 60 * 24)));
+                        denda = selisihHari * t.dendaPerHari;
+                    }
+                    
+                    const terbayar = t.terbayar || 0;
+                    const totalWajib = t.nominal + t.keuntungan + denda;
+                    const sisaPiutang = Math.max(0, totalWajib - terbayar);
+
+                    if (sisaPiutang > 0) {
+                        kasbonModal += Math.max(0, t.nominal - terbayar);
+                        kasbonKeuntungan += t.keuntungan;
+                        totalTunggakan += sisaPiutang;
+                    }
+                }
+            });
+
+            document.getElementById('untungHariIni').innerText = `Rp ${untungHariIni.toLocaleString()}`;
+            document.getElementById('untungBulanIni').innerText = `Rp ${untungBulanIni.toLocaleString()}`;
+            document.getElementById('untungAllTime').innerText = `Rp ${untungAllTime.toLocaleString()}`;
+            
+            document.getElementById('trxHariIni').innerText = `⚡ ${cntHariIni} Transaksi`;
+            document.getElementById('trxBulanIni').innerText = `📅 ${cntBulanIni} Transaksi`;
+            document.getElementById('trxTahunIni').innerText = `🗓️ Tahun Ini: ${cntTahunIni} TRX`;
+            document.getElementById('trxAllTime').innerText = `🏆 Total: ${cntAllTime} TRX`;
+
+            document.getElementById('tipsBulanIni').innerText = `Rp ${tipsBulanIni.toLocaleString()}`;
+            document.getElementById('tipsAllTime').innerText = `Rp ${tipsAllTime.toLocaleString()}`;
+            
+            document.getElementById('cntKasbon').innerText = `${cntKasbon} Kasbon`;
+            document.getElementById('kasbonModal').innerText = `Rp ${kasbonModal.toLocaleString()}`;
+            document.getElementById('kasbonKeuntungan').innerText = `Rp ${kasbonKeuntungan.toLocaleString()}`;
+            document.getElementById('totalTunggakan').innerText = `Rp ${totalTunggakan.toLocaleString()}`;
+
+            const filteredKeys = keys.filter(key => {
+                const t = rawMap[key];
+                const tDate = new Date(t.waktu);
+                
+                let matchWaktu = true;
+                if (filterWaktu === 'hariIni') {
+                    matchWaktu = tDate.toISOString().slice(0, 10) === todayStr;
+                } else if (filterWaktu === 'bulanIni') {
+                    matchWaktu = tDate.getFullYear() === currentYear && tDate.getMonth() === currentMonth;
+                } else if (filterWaktu === 'tahunIni') {
+                    matchWaktu = tDate.getFullYear() === currentYear;
+                }
+
+                let matchStatus = true;
+                if (currentTabStatus !== 'semua') {
+                    matchStatus = t.status === currentTabStatus;
+                }
+
+                let matchNama = true;
+                if (keywordCari !== "") {
+                    matchNama = (t.nama || "").toLowerCase().includes(keywordCari);
+                }
+
+                return matchWaktu && matchStatus && matchNama;
+            });
+
+            if (filteredKeys.length === 0) {
+                container.innerHTML = '<p class="text-center text-[#5C3D1E] py-6 font-medium">Tidak ada transaksi yang cocok dengan pencarian / filter ini.</p>';
+                return;
+            }
+
+            filteredKeys.forEach(key => {
+                const t = rawMap[key];
+                let denda = 0;
+                let selisihHari = 0;
+                const tglTransaksi = new Date(t.waktu);
+
+                if(t.status === 'Kasbon' && t.aktifDenda) {
+                    selisihHari = Math.max(0, Math.floor((now - tglTransaksi) / (1000 * 60 * 60 * 24)));
+                    denda = selisihHari * t.dendaPerHari;
+                }
+
+                const totalTagihanMurni = t.nominal + t.keuntungan + denda;
+                const terbayar = t.terbayar || 0;
+                const sisaTagihan = Math.max(0, totalTagihanMurni - terbayar);
+
+                const formatWaktu = tglTransaksi.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + " • " + tglTransaksi.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-2xl border transition relative ${t.status === 'Lunas' ? 'bg-[#FFFDF7] border-[#D4A24C]/40' : 'bg-[#FFEADF] border-[#F2A285]'}`;
+                
+                card.innerHTML = `
+                    <div class="flex justify-between items-center font-bold text-[#261306]">
+                        <span class="text-sm font-semibold">${t.nama}</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${t.status === 'Lunas' ? 'bg-[#E1F2D8] text-[#225413]' : 'bg-[#F2B9B2] text-[#701708]'}">
+                                ${t.status === 'Kasbon' && terbayar > 0 ? 'Dicicil' : t.status}
+                            </span>
+                            <button onclick="window.mulaiEditTransaksi('${key}')" class="text-[11px] bg-amber-100 hover:bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full font-bold transition">
+                                ✏️ Edit
+                            </button>
+                            <button onclick="window.hapusTransaksi('${key}', '${t.nama}')" class="text-[11px] bg-rose-100 hover:bg-rose-200 text-rose-800 px-2 py-0.5 rounded-full font-bold transition">
+                                🗑️ Hapus
+                            </button>
+                        </div>
+                    </div>
+                    <div class="text-[11px] text-[#5C3D1E] mt-1 font-medium">
+                        🕒 ${formatWaktu} | <span class="text-[#261306] font-semibold">${t.kategori} (${t.subKategori})</span>
+                    </div>
+                    
+                    <div class="text-[#422B14] mt-2 text-xs bg-[#FFFDF7]/70 p-2.5 rounded-xl border border-[#D4A24C]/30 space-y-1">
+                        <div class="flex justify-between">
+                            <span class="text-[#5C3D1E]">Nominal TF (Modal Utang):</span>
+                            <b class="text-[#261306]">Rp ${t.nominal.toLocaleString()}</b>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-[#5C3D1E]">Biaya Admin Jastip:</span>
+                            <b class="text-[#261306]">Rp ${t.keuntungan.toLocaleString()}</b>
+                        </div>
+                        ${t.tips > 0 ? `
+                        <div class="flex justify-between text-[#8C5E1A] pt-1 border-t border-[#D4A24C]/20">
+                            <span>🎁 Tips Bonus Admin (Diluar Tagihan):</span>
+                            <b class="font-bold">Rp ${t.tips.toLocaleString()}</b>
+                        </div>` : ''}
+                    </div>
+
+                    ${t.status === 'Kasbon' ? `
+                        <div class="text-[#701708] font-medium mt-2.5 bg-white p-2.5 rounded-xl border border-[#F2A285] text-xs space-y-1">
+                            ${t.aktifDenda ? `<div class="text-[11px] text-[#A32F1A]">Denda (${selisihHari} hr x Rp ${t.dendaPerHari.toLocaleString()}): <b>+Rp ${denda.toLocaleString()}</b></div>` : '<div class="text-[11px] text-[#5C3D1E]">*Tanpa Denda</div>'}
+                            
+                            <div class="flex justify-between items-center text-[11px] text-[#5C3D1E] border-t border-[#FFEADF] pt-1">
+                                <span>Total Tagihan (TF + Admin):</span>
+                                <b>Rp ${totalTagihanMurni.toLocaleString()}</b>
+                            </div>
+                            <div class="flex justify-between items-center text-[11px] text-[#5C3D1E]">
+                                <span>Sudah Dibayar Pelanggan:</span>
+                                <b class="text-[#225413]">Rp ${terbayar.toLocaleString()}</b>
+                            </div>
+                            
+                            <div class="text-xs font-bold text-[#701708] pt-1 border-t border-[#FFEADF] flex justify-between items-center">
+                                <span>SISA TAGIHAN PELANGGAN:</span>
+                                <span class="text-sm font-extrabold">Rp ${sisaTagihan.toLocaleString()}</span>
+                            </div>
+                        </div>
+                        <button onclick="window.bayarSebagian('${key}', ${sisaTagihan})" class="mt-2.5 w-full bg-[#261306] hover:bg-[#4A0D0D] text-[#FFECAD] py-2 rounded-xl text-xs font-bold transition shadow-sm flex items-center justify-center gap-1">
+                            💳 Catat Pembayaran / Pelunasan
+                        </button>
+                    ` : ''}
+                `;
+                container.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
